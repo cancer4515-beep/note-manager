@@ -2,7 +2,7 @@
 import "server-only";
 
 import { getSessionUserId } from "@/lib/session";
-import { getUsers } from "@/lib/users-store";
+import { getUserById } from "@/lib/users-store";
 
 export async function getCurrentUser() {
   // Lấy userId từ session đã xác minh
@@ -12,12 +12,8 @@ export async function getCurrentUser() {
     return null;
   }
 
-  // Kiểm tra tài khoản còn tồn tại
-  const users = await getUsers();
-
-  const user = users.find(
-    (item) => item.id === userId
-  );
+  // Kiểm tra tài khoản còn tồn tại trong MySQL
+  const user = await getUserById(userId);
 
   if (!user) {
     return null;

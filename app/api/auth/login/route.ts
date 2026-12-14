@@ -1,22 +1,31 @@
+
 import { compare } from "bcryptjs";
 import { NextResponse } from "next/server";
 
 import { createRateLimiter, getClientIdentifier } from "@/lib/rate-limit";
 import { createSession, setSessionCookie } from "@/lib/session";
-import { getUsers } from "@/lib/users-store";
+import { getUserByEmail } from "@/lib/users-store";
 
-const loginLimiter = createRateLimiter({ limit: 5, windowMs: 15 * 60 * 1000 });
+const loginLimiter = createRateLimiter({
+  limit: 5,
+  windowMs: 15 * 60 * 1000,
+});
 
 export async function POST(request: Request) {
   try {
     let body: unknown;
+
     try {
       body = await request.json();
     } catch {
-      return NextResponse.json({ message: "JSON không hợp lệ" }, { status: 400 });
+      return NextResponse.json(
+        { message: "JSON không hợp lệ" },
+        { status: 400 },
+      );
     }
 
     const { email, password } = (body ?? {}) as Record<string, unknown>;
+
     if (
       typeof email !== "string" ||
       typeof password !== "string" ||
@@ -38,14 +47,19 @@ export async function POST(request: Request) {
         { message: "Bạn thử đăng nhập quá nhiều lần. Vui lòng thử lại sau." },
         {
           status: 429,
-          headers: { "Retry-After": String(rateLimit.retryAfterSeconds) },
+          headers: {
+            "Retry-After": String(rateLimit.retryAfterSeconds),
+          },
         },
       );
     }
 
-    const users = await getUsers();
-    const user = users.find((item) => item.email === cleanEmail);
-    const validPassword = user ? await compare(password, user.passwordHash) : false;
+    // Tìm tài khoản trực tiếp trong MySQL
+    const user = await getUserByEmail(cleanEmail);
+
+    const validPassword = user
+      ? await compare(password, user.passwordHash)
+      : false;
 
     if (!user || !validPassword) {
       return NextResponse.json(
@@ -55,15 +69,24 @@ export async function POST(request: Request) {
     }
 
     loginLimiter.reset(rateLimitKey);
+
     const token = await createSession(user.id);
     await setSessionCookie(token);
 
     return NextResponse.json({
       message: "Đăng nhập thành công",
-      user: { id: user.id, name: user.name, email: user.email },
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+      },
     });
   } catch (error) {
     console.error("Lỗi đăng nhập:", error);
-    return NextResponse.json({ message: "Không thể đăng nhập" }, { status: 500 });
+
+    return NextResponse.json(
+      { message: "Không thể đăng nhập" },
+      { status: 500 },
+    );
   }
 }
