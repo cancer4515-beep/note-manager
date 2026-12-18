@@ -1,16 +1,15 @@
 
 import { NextResponse } from "next/server";
+
 import { clearSessionCookie } from "@/lib/session";
+import { isAllowedOrigin } from "@/lib/auth";
 
 export async function POST(request: Request) {
-  // Kiểm tra Origin để giảm nguy cơ CSRF
-  const origin = request.headers.get("origin");
-  const expectedOrigin = new URL(request.url).origin;
-
-  if (origin !== expectedOrigin) {
+  // Kiểm tra nguồn gửi request
+  if (!isAllowedOrigin(request)) {
     return NextResponse.json(
       { message: "Yêu cầu không hợp lệ" },
-      { status: 403 }
+      { status: 403 },
     );
   }
 
@@ -25,7 +24,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json(
       { message: "Không thể đăng xuất" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

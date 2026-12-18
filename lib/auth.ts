@@ -5,21 +5,18 @@ import { getSessionUserId } from "@/lib/session";
 import { getUserById } from "@/lib/users-store";
 
 export async function getCurrentUser() {
-  // Lấy userId từ session đã xác minh
   const userId = await getSessionUserId();
 
   if (!userId) {
     return null;
   }
 
-  // Kiểm tra tài khoản còn tồn tại trong MySQL
   const user = await getUserById(userId);
 
   if (!user) {
     return null;
   }
 
-  // Chỉ trả dữ liệu không nhạy cảm
   return {
     id: user.id,
     name: user.name,
@@ -27,10 +24,18 @@ export async function getCurrentUser() {
   };
 }
 
-// Kiểm tra Origin cho request thay đổi dữ liệu
+// Kiểm tra Origin dựa trên tên miền ứng dụng đáng tin cậy
 export function isAllowedOrigin(request: Request) {
   const origin = request.headers.get("origin");
-  const expectedOrigin = new URL(request.url).origin;
+  const appUrl = process.env.APP_URL;
 
-  return origin === expectedOrigin;
+  if (!origin || !appUrl) {
+    return false;
+  }
+
+  try {
+    return new URL(origin).origin === new URL(appUrl).origin;
+  } catch {
+    return false;
+  }
 }
