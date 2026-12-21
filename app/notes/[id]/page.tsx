@@ -9,6 +9,7 @@ import Navbar from "@/components/Navbar";
 import DeleteNoteButton from "@/components/DeleteNoteButton";
 import { formatNoteDate } from "@/lib/note-date";
 import type { Note } from "@/types/note";
+import { apiUrl } from "@/lib/api";
 
 export default function NoteDetailPage() {
   const params = useParams<{ id: string }>();
@@ -35,10 +36,11 @@ export default function NoteDetailPage() {
         setNote(null);
 
         const response = await fetch(
-          `/api/notes/${noteId}`,
+          apiUrl(`/api/notes/${noteId}`),
           {
             signal: controller.signal,
             cache: "no-store",
+            credentials: "include",
           }
         );
 

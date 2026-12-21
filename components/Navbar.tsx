@@ -1,6 +1,7 @@
 
 "use client";
 
+import { apiUrl } from "@/lib/api";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
@@ -21,11 +22,11 @@ export default function Navbar() {
 
     const checkLogin = async () => {
       try {
-        const response = await fetch("/api/auth/me", {
+        const response = await fetch(apiUrl("/api/auth/me"), {
           signal: controller.signal,
           cache: "no-store",
+          credentials: "include",
         });
-
         if (response.status === 401) {
           setUser(null);
           return;
@@ -61,8 +62,9 @@ export default function Navbar() {
       setLoggingOut(true);
       setError("");
 
-      const response = await fetch("/api/auth/logout", {
+      const response = await fetch(apiUrl("/api/auth/logout"), {
         method: "POST",
+        credentials: "include",
       });
 
       if (!response.ok) {

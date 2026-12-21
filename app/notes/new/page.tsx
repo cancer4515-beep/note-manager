@@ -1,6 +1,7 @@
 
 "use client";
 
+import { apiUrl } from "@/lib/api";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
@@ -12,8 +13,9 @@ export default function NewNotePage() {
     title: string,
     content: string
   ) => {
-    const response = await fetch("/api/notes", {
+    const response = await fetch(apiUrl("/api/notes"), {
       method: "POST",
+      credentials: "include",
       headers: {
         "Content-Type": "application/json",
       },

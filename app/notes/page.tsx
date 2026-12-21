@@ -1,6 +1,7 @@
 
 "use client";
 
+import { apiUrl } from "@/lib/api";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -36,9 +37,10 @@ export default function NotesPage() {
         setError("");
         setNotes([]);
 
-        const response = await fetch("/api/notes", {
+        const response = await fetch(apiUrl("/api/notes"), {
           signal: controller.signal,
           cache: "no-store",
+          credentials: "include",
         });
 
         // Hết phiên đăng nhập

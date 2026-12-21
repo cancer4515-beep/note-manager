@@ -9,6 +9,7 @@ import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import NoteForm from "@/components/NoteForm";
 import type { Note } from "@/types/note";
+import { apiUrl } from "@/lib/api";
 
 export default function EditNotePage() {
   const router = useRouter();
@@ -28,10 +29,11 @@ export default function EditNotePage() {
         setError("");
 
         const response = await fetch(
-          `/api/notes/${noteId}`,
+          apiUrl(`/api/notes/${noteId}`),
           {
             signal: controller.signal,
             cache: "no-store",
+            credentials: "include",
           }
         );
 
@@ -80,9 +82,10 @@ export default function EditNotePage() {
     content: string
   ) => {
     const response = await fetch(
-      `/api/notes/${noteId}`,
+      apiUrl(`/api/notes/${noteId}`),
       {
         method: "PUT",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
         },

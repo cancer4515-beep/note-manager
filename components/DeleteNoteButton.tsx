@@ -1,6 +1,7 @@
 
 "use client";
 
+import { apiUrl } from "@/lib/api";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -33,12 +34,12 @@ export default function DeleteNoteButton({
 
       // Bước 3: Gửi yêu cầu DELETE đến Backend
       const response = await fetch(
-        `/api/notes/${noteId}`,
+        apiUrl(`/api/notes/${noteId}`),
         {
           method: "DELETE",
+          credentials: "include",
         }
       );
-
       if (response.status === 401) {
         router.replace("/login");
         return;
