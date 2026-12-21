@@ -28,14 +28,28 @@ export async function getCurrentUser() {
 
 export function isAllowedOrigin(request: Request) {
   const origin = request.headers.get("origin");
-  const frontendUrl = process.env.FRONTEND_URL;
 
-  if (!origin || !frontendUrl) {
+  const configuredOrigins = (
+    process.env.FRONTEND_URLS ??
+    process.env.FRONTEND_URL ??
+    ""
+  )
+    .split(",")
+    .map((value) => {
+      try {
+        return new URL(value.trim()).origin;
+      } catch {
+        return null;
+      }
+    })
+    .filter((value): value is string => value !== null);
+
+  if (!origin) {
     return false;
   }
 
   try {
-    return new URL(origin).origin === new URL(frontendUrl).origin;
+    return configuredOrigins.includes(new URL(origin).origin);
   } catch {
     return false;
   }
