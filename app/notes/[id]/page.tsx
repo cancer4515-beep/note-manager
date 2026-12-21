@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 
@@ -11,7 +11,7 @@ import { formatNoteDate } from "@/lib/note-date";
 import type { Note } from "@/types/note";
 import { apiUrl } from "@/lib/api";
 
-export default function NoteDetailPage() {
+function NoteDetailContent() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
 
@@ -183,5 +183,20 @@ export default function NoteDetailPage() {
         )}
       </main>
     </div>
+  );
+}
+export default function NoteDetailPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center">
+          <p className="text-gray-500">
+            Đang tải chi tiết ghi chú...
+          </p>
+        </div>
+      }
+    >
+      <NoteDetailContent />
+    </Suspense>
   );
 }

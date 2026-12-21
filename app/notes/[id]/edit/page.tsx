@@ -2,7 +2,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 
@@ -11,7 +11,7 @@ import NoteForm from "@/components/NoteForm";
 import type { Note } from "@/types/note";
 import { apiUrl } from "@/lib/api";
 
-export default function EditNotePage() {
+function EditNoteContent() {
   const router = useRouter();
   const params = useParams<{ id: string }>();
   const noteId = params.id;
@@ -114,7 +114,7 @@ export default function EditNotePage() {
     router.push("/notes");
   };
 
-  return (
+    return (
     <div className="min-h-screen bg-gray-100">
       <Navbar />
 
@@ -155,3 +155,21 @@ export default function EditNotePage() {
     </div>
   );
 }
+
+export default function EditNotePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center">
+          <p className="text-gray-500">
+            Đang tải trang chỉnh sửa...
+          </p>
+        </div>
+      }
+    >
+      <EditNoteContent />
+    </Suspense>
+  );
+}
+
+
