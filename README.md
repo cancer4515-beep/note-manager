@@ -1,5 +1,5 @@
 # Note Manager
-
+[![Note Manager CI](https://github.com/cancer4515-beep/note-manager/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/cancer4515-beep/note-manager/actions/workflows/ci.yml)
 Note Manager là ứng dụng web quản lý ghi chú cá nhân được xây dựng bằng Next.js. Người dùng có thể tạo tài khoản, đăng nhập và quản lý các ghi chú của riêng mình.
 
 ## Tính năng
